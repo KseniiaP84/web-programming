@@ -8,6 +8,7 @@ on:
       - feature/cicd-pipeline
       - feature/laravel-routing-controllers
       - feature/eloquent-migrations-relations
+      - feature/colloquium-variant-2
   pull_request:
     branches:
       - main
