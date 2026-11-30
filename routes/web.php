@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\PlaceController;
@@ -16,12 +15,11 @@ Route::get('/health', function () {
 })->name('health');
 
 Route::prefix('places')->name('places.')->group(function () {
-
     Route::get('/', [PlaceController::class, 'index'])
         ->name('index');
 
     Route::post('/', [PlaceController::class, 'store'])
-        ->middleware('place.owner')
+        ->middleware('auth:sanctum')
         ->name('store');
 
     Route::get('/{id}', [PlaceController::class, 'show'])
@@ -30,11 +28,11 @@ Route::prefix('places')->name('places.')->group(function () {
 
     Route::put('/{id}', [PlaceController::class, 'update'])
         ->whereNumber('id')
-        ->middleware('place.owner')
+        ->middleware('auth:sanctum')
         ->name('update');
 
     Route::delete('/{id}', [PlaceController::class, 'destroy'])
         ->whereNumber('id')
-        ->middleware('place.owner')
+        ->middleware('auth:sanctum')
         ->name('destroy');
 });

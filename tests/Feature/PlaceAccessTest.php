@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class PlaceAccessTest extends TestCase
@@ -17,9 +18,11 @@ class PlaceAccessTest extends TestCase
     // Перевірка отримання списку закладів
     public function test_places_list_is_returned(): void
     {
+        Sanctum::actingAs(User::factory()->create());
+
         Place::factory()->create();
 
-        $response = $this->getJson('/places');
+        $response = $this->getJson('/api/places');
 
         $response->assertStatus(200)
             ->assertJsonPath('status', 'success');
@@ -30,7 +33,9 @@ class PlaceAccessTest extends TestCase
     {
         $place = Place::factory()->create();
 
-        $response = $this->getJson('/places/'.$place->id);
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->getJson('/api/places/'.$place->id);
 
         $response->assertStatus(200)
             ->assertJsonPath('data.id', $place->id);
@@ -42,10 +47,9 @@ class PlaceAccessTest extends TestCase
         $user = User::factory()->create();
         $category = Category::factory()->create();
 
-        $response = $this->withHeader(
-            'X-Place-Owner-ID',
-            (string) $user->id
-        )->postJson('/places', [
+        Sanctum::actingAs($user);
+
+        $response = $this->postJson('/api/places', [
             'name' => 'Міська бібліотека',
             'category_id' => $category->id,
             'address' => 'вул. Незалежності, 10',
@@ -54,7 +58,6 @@ class PlaceAccessTest extends TestCase
         ]);
 
         $response->assertStatus(201)
-            ->assertHeader('X-Security-Policy', 'Owner-Verified')
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertDatabaseHas('places', [
@@ -64,15 +67,14 @@ class PlaceAccessTest extends TestCase
         ]);
     }
 
-    // Перевірка редагування закладу
+    // Перевірка редагування закладу власником
     public function test_place_can_be_updated_by_owner(): void
     {
         $place = Place::factory()->create();
 
-        $response = $this->withHeader(
-            'X-Place-Owner-ID',
-            (string) $place->user_id
-        )->putJson('/places/'.$place->id, [
+        Sanctum::actingAs($place->user);
+
+        $response = $this->putJson('/api/places/'.$place->id, [
             'name' => 'Оновлена назва закладу',
         ]);
 
@@ -84,15 +86,33 @@ class PlaceAccessTest extends TestCase
         ]);
     }
 
-    // Перевірка видалення закладу
+    // Перевірка заборони редагування чужого закладу
+    public function test_place_cannot_be_updated_by_another_user(): void
+    {
+        $place = Place::factory()->create();
+
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->putJson('/api/places/'.$place->id, [
+            'name' => 'Чужа назва',
+        ]);
+
+        $response->assertStatus(403);
+
+        $this->assertDatabaseMissing('places', [
+            'id' => $place->id,
+            'name' => 'Чужа назва',
+        ]);
+    }
+
+    // Перевірка видалення закладу власником
     public function test_place_can_be_deleted_by_owner(): void
     {
         $place = Place::factory()->create();
 
-        $response = $this->withHeader(
-            'X-Place-Owner-ID',
-            (string) $place->user_id
-        )->deleteJson('/places/'.$place->id);
+        Sanctum::actingAs($place->user);
+
+        $response = $this->deleteJson('/api/places/'.$place->id);
 
         $response->assertStatus(200);
 
@@ -101,14 +121,27 @@ class PlaceAccessTest extends TestCase
         ]);
     }
 
-    // Перевірка блокування запиту без заголовка власника
-    public function test_request_without_owner_header_is_blocked(): void
+    // Перевірка заборони видалення чужого закладу
+    public function test_place_cannot_be_deleted_by_another_user(): void
     {
-        $response = $this->postJson('/places', []);
+        $place = Place::factory()->create();
 
-        $response->assertStatus(403)
-            ->assertJson([
-                'status' => 'access_denied',
-            ]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->deleteJson('/api/places/'.$place->id);
+
+        $response->assertStatus(403);
+
+        $this->assertDatabaseHas('places', [
+            'id' => $place->id,
+        ]);
+    }
+
+    // Перевірка блокування неавтентифікованого запиту
+    public function test_unauthenticated_request_is_blocked(): void
+    {
+        $response = $this->postJson('/api/places', []);
+
+        $response->assertUnauthorized();
     }
 }
