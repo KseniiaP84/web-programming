@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePlaceRequest;
+use App\Http\Requests\UpdatePlaceRequest;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PlaceController extends Controller
@@ -29,7 +30,7 @@ class PlaceController extends Controller
     }
 
     // Створення нового закладу
-    public function store(Request $request): JsonResponse
+    public function store(StorePlaceRequest $request): JsonResponse
     {
         $owner = User::find($request->header('X-Place-Owner-ID'));
 
@@ -40,18 +41,7 @@ class PlaceController extends Controller
             ], 403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'address' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'accessibility_description' => ['required', 'string', 'max:1000'],
-            'accessibility_feature_ids' => ['sometimes', 'array'],
-            'accessibility_feature_ids.*' => [
-                'integer',
-                'exists:accessibility_features,id',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $featureIds = $validated['accessibility_feature_ids'] ?? [];
 
@@ -107,7 +97,9 @@ class PlaceController extends Controller
     }
 
     // Оновлення закладу
-    public function update(Request $request, string $id): JsonResponse
+
+    // Оновлення закладу
+    public function update(UpdatePlaceRequest $request, string $id): JsonResponse
     {
         $place = Place::find($id);
 
@@ -125,23 +117,7 @@ class PlaceController extends Controller
             ], 403);
         }
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['sometimes', 'required', 'exists:categories,id'],
-            'address' => ['sometimes', 'required', 'string', 'max:255'],
-            'city' => ['sometimes', 'required', 'string', 'max:100'],
-            'accessibility_description' => [
-                'sometimes',
-                'required',
-                'string',
-                'max:1000',
-            ],
-            'accessibility_feature_ids' => ['sometimes', 'array'],
-            'accessibility_feature_ids.*' => [
-                'integer',
-                'exists:accessibility_features,id',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $featureIds = $validated['accessibility_feature_ids'] ?? null;
 

@@ -1,0 +1,7 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "vendor",
+        "vendor_lab4_backup"
+    ]
+}
