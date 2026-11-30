@@ -7,9 +7,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePlaceRequest;
 use App\Http\Requests\UpdatePlaceRequest;
 use App\Models\Place;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class PlaceController extends Controller
 {
@@ -32,14 +32,9 @@ class PlaceController extends Controller
     // Створення нового закладу
     public function store(StorePlaceRequest $request): JsonResponse
     {
-        $owner = User::find($request->header('X-Place-Owner-ID'));
+        Gate::authorize('create', Place::class);
 
-        if (! $owner) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Користувача не знайдено.',
-            ], 403);
-        }
+        $owner = $request->user();
 
         $validated = $request->validated();
 
@@ -97,8 +92,6 @@ class PlaceController extends Controller
     }
 
     // Оновлення закладу
-
-    // Оновлення закладу
     public function update(UpdatePlaceRequest $request, string $id): JsonResponse
     {
         $place = Place::find($id);
@@ -110,12 +103,7 @@ class PlaceController extends Controller
             ], 404);
         }
 
-        if ((int) $request->header('X-Place-Owner-ID') !== $place->user_id) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Недостатньо прав для редагування закладу.',
-            ], 403);
-        }
+        Gate::authorize('update', $place);
 
         $validated = $request->validated();
 
@@ -155,12 +143,7 @@ class PlaceController extends Controller
             ], 404);
         }
 
-        if ((int) request()->header('X-Place-Owner-ID') !== $place->user_id) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Недостатньо прав для видалення закладу.',
-            ], 403);
-        }
+        Gate::authorize('delete', $place);
 
         $place->delete();
 
