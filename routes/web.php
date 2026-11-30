@@ -28,11 +28,13 @@ Route::prefix('places')->name('places.')->group(function () {
         ->whereNumber('id')
         ->name('show');
 
-    Route::put('/{id}', [PlaceController::class, 'update'])
-        ->whereNumber('id')
-        ->name('update');
+   Route::put('/{id}', [PlaceController::class, 'update'])
+    ->whereNumber('id')
+    ->middleware('place.owner')
+    ->name('update');
 
-    Route::delete('/{id}', [PlaceController::class, 'destroy'])
-        ->whereNumber('id')
-        ->name('destroy');
+Route::delete('/{id}', [PlaceController::class, 'destroy'])
+    ->whereNumber('id')
+    ->middleware('place.owner')
+    ->name('destroy');
 });
