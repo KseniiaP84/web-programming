@@ -33,7 +33,7 @@ class PlaceController extends Controller
     {
         $owner = User::find($request->header('X-Place-Owner-ID'));
 
-        if (!$owner) {
+        if (! $owner) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Користувача не знайдено.',
@@ -93,7 +93,7 @@ class PlaceController extends Controller
             'accessibilityFeatures',
         ])->find($id);
 
-        if (!$place) {
+        if (! $place) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Заклад не знайдено.',
@@ -111,7 +111,7 @@ class PlaceController extends Controller
     {
         $place = Place::find($id);
 
-        if (!$place) {
+        if (! $place) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Заклад не знайдено.',
@@ -172,7 +172,7 @@ class PlaceController extends Controller
     {
         $place = Place::find($id);
 
-        if (!$place) {
+        if (! $place) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Заклад не знайдено.',

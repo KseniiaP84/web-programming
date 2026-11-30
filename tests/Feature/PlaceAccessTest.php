@@ -30,7 +30,7 @@ class PlaceAccessTest extends TestCase
     {
         $place = Place::factory()->create();
 
-        $response = $this->getJson('/places/' . $place->id);
+        $response = $this->getJson('/places/'.$place->id);
 
         $response->assertStatus(200)
             ->assertJsonPath('data.id', $place->id);
@@ -72,7 +72,7 @@ class PlaceAccessTest extends TestCase
         $response = $this->withHeader(
             'X-Place-Owner-ID',
             (string) $place->user_id
-        )->putJson('/places/' . $place->id, [
+        )->putJson('/places/'.$place->id, [
             'name' => 'Оновлена назва закладу',
         ]);
 
@@ -92,7 +92,7 @@ class PlaceAccessTest extends TestCase
         $response = $this->withHeader(
             'X-Place-Owner-ID',
             (string) $place->user_id
-        )->deleteJson('/places/' . $place->id);
+        )->deleteJson('/places/'.$place->id);
 
         $response->assertStatus(200);
 

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class AccessibilityFeature extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'name',
         'description',
