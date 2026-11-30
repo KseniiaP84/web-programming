@@ -30,9 +30,11 @@ Route::prefix('places')->name('places.')->group(function () {
 
     Route::put('/{id}', [PlaceController::class, 'update'])
         ->whereNumber('id')
+        ->middleware('place.owner')
         ->name('update');
 
     Route::delete('/{id}', [PlaceController::class, 'destroy'])
         ->whereNumber('id')
+        ->middleware('place.owner')
         ->name('destroy');
 });
