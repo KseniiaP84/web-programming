@@ -3,8 +3,8 @@
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Lab7\PlaceWebController;
 use App\Http\Controllers\PlaceController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WebAuthController;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 

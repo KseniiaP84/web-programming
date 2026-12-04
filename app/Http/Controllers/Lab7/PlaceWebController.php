@@ -61,7 +61,6 @@ class PlaceWebController extends Controller
         $featureIds = $validated['accessibility_feature_ids'] ?? [];
         unset($validated['accessibility_feature_ids']);
 
-
         $place = DB::transaction(function () use (
             $validated,
             $featureIds,
@@ -75,13 +74,13 @@ class PlaceWebController extends Controller
 
             $syncData = [];
 
-foreach ($featureIds as $featureId) {
-    $syncData[$featureId] = [
-        'is_available' => true,
-    ];
-}
+            foreach ($featureIds as $featureId) {
+                $syncData[$featureId] = [
+                    'is_available' => true,
+                ];
+            }
 
-$place->accessibilityFeatures()->sync($syncData);
+            $place->accessibilityFeatures()->sync($syncData);
 
             return $place;
         });
@@ -94,7 +93,7 @@ $place->accessibilityFeatures()->sync($syncData);
     public function edit(Place $place): View
     {
 
-    $this->authorize('update', $place);
+        $this->authorize('update', $place);
 
         $categories = Category::orderBy('name')->get();
         $features = AccessibilityFeature::orderBy('name')->get();
@@ -136,13 +135,13 @@ $place->accessibilityFeatures()->sync($syncData);
             $place->update($validated);
             $syncData = [];
 
-foreach ($featureIds as $featureId) {
-    $syncData[$featureId] = [
-        'is_available' => true,
-    ];
-}
+            foreach ($featureIds as $featureId) {
+                $syncData[$featureId] = [
+                    'is_available' => true,
+                ];
+            }
 
-$place->accessibilityFeatures()->sync($syncData);
+            $place->accessibilityFeatures()->sync($syncData);
         });
 
         return redirect()

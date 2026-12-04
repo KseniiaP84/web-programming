@@ -2,6 +2,7 @@
     "preset": "laravel",
     "exclude": [
         "vendor",
-        "vendor_lab4_backup"
+        "vendor_lab4_backup",
+        "web-programming"
     ]
 }

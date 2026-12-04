@@ -54,13 +54,13 @@ class PlaceController extends Controller
 
             $syncData = [];
 
-foreach ($featureIds as $featureId) {
-    $syncData[$featureId] = [
-        'is_available' => true,
-    ];
-}
+            foreach ($featureIds as $featureId) {
+                $syncData[$featureId] = [
+                    'is_available' => true,
+                ];
+            }
 
-$place->accessibilityFeatures()->sync($syncData);
+            $place->accessibilityFeatures()->sync($syncData);
 
             return $place;
         });
@@ -125,13 +125,13 @@ $place->accessibilityFeatures()->sync($syncData);
             if ($featureIds !== null) {
                 $syncData = [];
 
-foreach ($featureIds as $featureId) {
-    $syncData[$featureId] = [
-        'is_available' => true,
-    ];
-}
+                foreach ($featureIds as $featureId) {
+                    $syncData[$featureId] = [
+                        'is_available' => true,
+                    ];
+                }
 
-$place->accessibilityFeatures()->sync($syncData);
+                $place->accessibilityFeatures()->sync($syncData);
             }
         });
 
