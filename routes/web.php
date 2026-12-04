@@ -1,18 +1,13 @@
 <?php
 
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Lab7\PlaceWebController;
 use App\Http\Controllers\PlaceController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::view('/', 'welcome')->name('home');
 
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'OK',
-        'timestamp' => now(),
-    ]);
-})->name('health');
+Route::get('/health', HealthController::class)->name('health');
 
 Route::prefix('places')->name('places.')->group(function () {
     Route::get('/', [PlaceController::class, 'index'])
@@ -35,4 +30,8 @@ Route::prefix('places')->name('places.')->group(function () {
         ->whereNumber('id')
         ->middleware('auth:sanctum')
         ->name('destroy');
+});
+
+Route::prefix('lab-7')->name('lab7.')->group(function () {
+    Route::resource('places', PlaceWebController::class);
 });
