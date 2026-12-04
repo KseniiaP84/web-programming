@@ -52,7 +52,15 @@ class PlaceController extends Controller
                 'status' => 'pending',
             ]));
 
-            $place->accessibilityFeatures()->sync($featureIds);
+            $syncData = [];
+
+foreach ($featureIds as $featureId) {
+    $syncData[$featureId] = [
+        'is_available' => true,
+    ];
+}
+
+$place->accessibilityFeatures()->sync($syncData);
 
             return $place;
         });
@@ -115,7 +123,15 @@ class PlaceController extends Controller
             $place->update($validated);
 
             if ($featureIds !== null) {
-                $place->accessibilityFeatures()->sync($featureIds);
+                $syncData = [];
+
+foreach ($featureIds as $featureId) {
+    $syncData[$featureId] = [
+        'is_available' => true,
+    ];
+}
+
+$place->accessibilityFeatures()->sync($syncData);
             }
         });
 

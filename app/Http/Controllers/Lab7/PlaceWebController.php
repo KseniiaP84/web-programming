@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AccessibilityFeature;
 use App\Models\Category;
 use App\Models\Place;
-use App\Models\User;
+// use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,21 +61,27 @@ class PlaceWebController extends Controller
         $featureIds = $validated['accessibility_feature_ids'] ?? [];
         unset($validated['accessibility_feature_ids']);
 
-        // Тимчасовий автор для демонстрації Lab 7.
-        $owner = User::query()->firstOrFail();
 
         $place = DB::transaction(function () use (
             $validated,
             $featureIds,
-            $owner
+            $request
         ): Place {
             $place = Place::create([
                 ...$validated,
-                'user_id' => $owner->id,
+                'user_id' => $request->user()->id,
                 'status' => 'pending',
             ]);
 
-            $place->accessibilityFeatures()->sync($featureIds);
+            $syncData = [];
+
+foreach ($featureIds as $featureId) {
+    $syncData[$featureId] = [
+        'is_available' => true,
+    ];
+}
+
+$place->accessibilityFeatures()->sync($syncData);
 
             return $place;
         });
@@ -87,6 +93,9 @@ class PlaceWebController extends Controller
 
     public function edit(Place $place): View
     {
+
+    $this->authorize('update', $place);
+
         $categories = Category::orderBy('name')->get();
         $features = AccessibilityFeature::orderBy('name')->get();
 
@@ -101,6 +110,8 @@ class PlaceWebController extends Controller
 
     public function update(Request $request, Place $place): RedirectResponse
     {
+        $this->authorize('update', $place);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -123,7 +134,15 @@ class PlaceWebController extends Controller
             $featureIds
         ): void {
             $place->update($validated);
-            $place->accessibilityFeatures()->sync($featureIds);
+            $syncData = [];
+
+foreach ($featureIds as $featureId) {
+    $syncData[$featureId] = [
+        'is_available' => true,
+    ];
+}
+
+$place->accessibilityFeatures()->sync($syncData);
         });
 
         return redirect()
@@ -133,6 +152,7 @@ class PlaceWebController extends Controller
 
     public function destroy(Place $place): RedirectResponse
     {
+        $this->authorize('delete', $place);
         $place->delete();
 
         return redirect()

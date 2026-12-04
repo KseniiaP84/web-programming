@@ -9,9 +9,13 @@
             <p class="text-muted">Переглядай заклади та інформацію про їхню доступність.</p>
         </div>
 
+        @auth
+    @can('create', App\Models\Place::class)
         <a href="{{ route('lab7.places.create') }}" class="btn btn-primary">
             + Додати заклад
         </a>
+    @endcan
+@endauth
     </div>
 
     @if ($places->isEmpty())
@@ -48,10 +52,26 @@
                                 Детальніше
                             </a>
 
-                            <a href="{{ route('lab7.places.edit', $place) }}"
-                               class="btn btn-outline-secondary btn-sm">
-                                Редагувати
-                            </a>
+                            @can('update', $place)
+    <a href="{{ route('lab7.places.edit', $place) }}"
+       class="btn btn-outline-secondary btn-sm">
+        Редагувати
+    </a>
+@endcan
+
+@can('delete', $place)
+    <form action="{{ route('lab7.places.destroy', $place) }}"
+          method="POST"
+          class="d-inline"
+          onsubmit="return confirm('Дійсно видалити заклад?');">
+        @csrf
+        @method('DELETE')
+
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            Видалити
+        </button>
+    </form>
+@endcan
                         </div>
                     </div>
                 </div>

@@ -4,10 +4,29 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Lab7\PlaceWebController;
 use App\Http\Controllers\PlaceController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WebAuthController;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::get('/health', HealthController::class)->name('health');
+
+// Маршрути автентифікації для гостей
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [WebAuthController::class, 'showLoginForm'])
+        ->name('login');
+
+    Route::post('/login', [WebAuthController::class, 'login']);
+
+    Route::get('/register', [WebAuthController::class, 'showRegisterForm'])
+        ->name('register');
+
+    Route::post('/register', [WebAuthController::class, 'register']);
+});
+
+// Вихід із системи
+Route::post('/logout', [WebAuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::prefix('places')->name('places.')->group(function () {
     Route::get('/', [PlaceController::class, 'index'])
@@ -32,6 +51,18 @@ Route::prefix('places')->name('places.')->group(function () {
         ->name('destroy');
 });
 
+// Публічні маршрути перегляду
 Route::prefix('lab-7')->name('lab7.')->group(function () {
-    Route::resource('places', PlaceWebController::class);
+    Route::get('/places', [PlaceWebController::class, 'index'])
+        ->name('places.index');
+
+    Route::get('/places/{place}', [PlaceWebController::class, 'show'])
+        ->whereNumber('place')
+        ->name('places.show');
+});
+
+// Захищені маршрути керування закладами
+Route::middleware('auth')->prefix('lab-7')->name('lab7.')->group(function () {
+    Route::resource('places', PlaceWebController::class)
+        ->except(['index', 'show']);
 });
