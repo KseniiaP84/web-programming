@@ -22,7 +22,7 @@ class PlaceAccessTest extends TestCase
 
         Place::factory()->create();
 
-        $response = $this->getJson('/api/places');
+        $response = $this->getJson('/api/v1/places');
 
         $response->assertStatus(200)
             ->assertJsonPath('status', 'success');
@@ -35,7 +35,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create());
 
-        $response = $this->getJson('/api/places/'.$place->id);
+        $response = $this->getJson('/api/v1/places/'.$place->id);
 
         $response->assertStatus(200)
             ->assertJsonPath('data.id', $place->id);
@@ -49,7 +49,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $response = $this->postJson('/api/places', [
+        $response = $this->postJson('/api/v1/places', [
             'name' => 'Міська бібліотека',
             'category_id' => $category->id,
             'address' => 'вул. Незалежності, 10',
@@ -74,7 +74,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs($place->user);
 
-        $response = $this->putJson('/api/places/'.$place->id, [
+        $response = $this->putJson('/api/v1/places/'.$place->id, [
             'name' => 'Оновлена назва закладу',
         ]);
 
@@ -93,7 +93,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create());
 
-        $response = $this->putJson('/api/places/'.$place->id, [
+        $response = $this->putJson('/api/v1/places/'.$place->id, [
             'name' => 'Чужа назва',
         ]);
 
@@ -112,7 +112,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs($place->user);
 
-        $response = $this->deleteJson('/api/places/'.$place->id);
+        $response = $this->deleteJson('/api/v1/places/'.$place->id);
 
         $response->assertStatus(200);
 
@@ -128,7 +128,7 @@ class PlaceAccessTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create());
 
-        $response = $this->deleteJson('/api/places/'.$place->id);
+        $response = $this->deleteJson('/api/v1/places/'.$place->id);
 
         $response->assertStatus(403);
 
@@ -140,7 +140,7 @@ class PlaceAccessTest extends TestCase
     // Перевірка блокування неавтентифікованого запиту
     public function test_unauthenticated_request_is_blocked(): void
     {
-        $response = $this->postJson('/api/places', []);
+        $response = $this->postJson('/api/v1/places', []);
 
         $response->assertUnauthorized();
     }

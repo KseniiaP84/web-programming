@@ -29,22 +29,60 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navbarContent">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('lab7.places.index') }}">
-                        Каталог закладів
-                    </a>
-                </li>
+            
+<ul class="navbar-nav me-auto">
+    <li class="nav-item">
+        <a class="nav-link" href="{{ route('lab7.places.index') }}">
+            Каталог закладів
+        </a>
+    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('lab7.places.create') }}">
-                        Додати заклад
-                    </a>
-                </li>
-            </ul>
+    @auth
+        @can('create', App\Models\Place::class)
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('lab7.places.create') }}">
+                    Додати заклад
+                </a>
+            </li>
+        @endcan
+    @endauth
+</ul>
+
+<ul class="navbar-nav ms-auto">
+    @guest
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('login') }}">
+                Увійти
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('register') }}">
+                Реєстрація
+            </a>
+        </li>
+    @endguest
+
+    @auth
+        <li class="nav-item">
+            <span class="nav-link text-info">
+                {{ Auth::user()->name }}
+            </span>
+        </li>
+
+        <li class="nav-item">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-link nav-link">
+                    Вийти
+                </button>
+            </form>
+        </li>
+    @endauth
+</ul>
+
 
             <span class="navbar-text">
-                Лабораторна робота №7
+                Лабораторна робота №8
             </span>
         </div>
     </div>
