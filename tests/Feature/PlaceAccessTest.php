@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Jobs\SendPlaceCreatedNotificationJob;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -44,6 +46,8 @@ class PlaceAccessTest extends TestCase
     // Перевірка створення закладу
     public function test_place_can_be_created_by_owner(): void
     {
+        Queue::fake();
+
         $user = User::factory()->create();
         $category = Category::factory()->create();
 
@@ -65,6 +69,8 @@ class PlaceAccessTest extends TestCase
             'user_id' => $user->id,
             'category_id' => $category->id,
         ]);
+
+        Queue::assertPushed(SendPlaceCreatedNotificationJob::class);
     }
 
     // Перевірка редагування закладу власником
