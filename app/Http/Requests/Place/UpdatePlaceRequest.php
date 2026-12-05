@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Place;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StorePlaceRequest extends FormRequest
+class UpdatePlaceRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -16,11 +16,12 @@ class StorePlaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'address' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
+            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
+            'category_id' => ['sometimes', 'required', 'exists:categories,id'],
+            'address' => ['sometimes', 'required', 'string', 'max:255'],
+            'city' => ['sometimes', 'required', 'string', 'max:100'],
             'accessibility_description' => [
+                'sometimes',
                 'required',
                 'string',
                 'max:1000',

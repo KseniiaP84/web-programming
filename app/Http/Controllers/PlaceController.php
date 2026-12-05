@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StorePlaceRequest;
-use App\Http\Requests\UpdatePlaceRequest;
+use App\Http\Requests\Place\StorePlaceRequest;
+use App\Http\Requests\Place\UpdatePlaceRequest;
 use App\Models\Place;
+use App\Services\PlaceService;
+// use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class PlaceController extends Controller
@@ -30,68 +31,32 @@ class PlaceController extends Controller
     }
 
     // Створення нового закладу
-    public function store(StorePlaceRequest $request): JsonResponse
-    {
+    public function store(
+        StorePlaceRequest $request,
+        PlaceService $placeService
+    ): JsonResponse {
         Gate::authorize('create', Place::class);
 
-        $owner = $request->user();
-
-        $validated = $request->validated();
-
-        $featureIds = $validated['accessibility_feature_ids'] ?? [];
-
-        unset($validated['accessibility_feature_ids']);
-
-        $place = DB::transaction(function () use (
-            $validated,
-            $owner,
-            $featureIds
-        ) {
-            $place = Place::create(array_merge($validated, [
-                'user_id' => $owner->id,
-                'status' => 'pending',
-            ]));
-
-            $syncData = [];
-
-            foreach ($featureIds as $featureId) {
-                $syncData[$featureId] = [
-                    'is_available' => true,
-                ];
-            }
-
-            $place->accessibilityFeatures()->sync($syncData);
-
-            return $place;
-        });
+        $place = $placeService->create(
+            $request->validated(),
+            (int) $request->user()->id
+        );
 
         return response()->json([
-            'status' => 'created',
-            'message' => 'Заклад додано та передано на модерацію.',
-            'data' => $place->load([
-                'user',
-                'category',
-                'accessibilityFeatures',
-            ]),
+            'status' => 'success',
+            'data' => $place,
         ], 201);
     }
 
     // Отримання одного закладу
-    public function show(string $id): JsonResponse
+    public function show(Place $place): JsonResponse
     {
-        $place = Place::with([
+        $place->load([
             'user',
             'category',
             'reviews',
             'accessibilityFeatures',
-        ])->find($id);
-
-        if (! $place) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Заклад не знайдено.',
-            ], 404);
-        }
+        ]);
 
         return response()->json([
             'status' => 'success',
@@ -100,72 +65,32 @@ class PlaceController extends Controller
     }
 
     // Оновлення закладу
-    public function update(UpdatePlaceRequest $request, string $id): JsonResponse
-    {
-        $place = Place::find($id);
-
-        if (! $place) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Заклад не знайдено.',
-            ], 404);
-        }
-
+    public function update(
+        UpdatePlaceRequest $request,
+        Place $place,
+        PlaceService $placeService
+    ): JsonResponse {
         Gate::authorize('update', $place);
 
-        $validated = $request->validated();
+        $place = $placeService->update(
+            $place,
+            $request->validated()
+        );
 
-        $featureIds = $validated['accessibility_feature_ids'] ?? null;
-
-        unset($validated['accessibility_feature_ids']);
-
-        DB::transaction(function () use ($place, $validated, $featureIds) {
-            $place->update($validated);
-
-            if ($featureIds !== null) {
-                $syncData = [];
-
-                foreach ($featureIds as $featureId) {
-                    $syncData[$featureId] = [
-                        'is_available' => true,
-                    ];
-                }
-
-                $place->accessibilityFeatures()->sync($syncData);
-            }
-        });
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Інформацію про заклад оновлено.',
-            'data' => $place->fresh()->load([
-                'user',
-                'category',
-                'reviews',
-                'accessibilityFeatures',
-            ]),
-        ], 200);
+        return response()->json($place);
     }
 
     // Видалення закладу
-    public function destroy(string $id): JsonResponse
-    {
-        $place = Place::find($id);
-
-        if (! $place) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Заклад не знайдено.',
-            ], 404);
-        }
-
+    public function destroy(
+        Place $place,
+        PlaceService $placeService
+    ): JsonResponse {
         Gate::authorize('delete', $place);
 
-        $place->delete();
+        $placeService->delete($place);
 
         return response()->json([
-            'status' => 'success',
             'message' => 'Заклад успішно видалено.',
-        ], 200);
+        ]);
     }
 }

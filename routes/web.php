@@ -36,17 +36,17 @@ Route::prefix('places')->name('places.')->group(function () {
         ->middleware('auth:sanctum')
         ->name('store');
 
-    Route::get('/{id}', [PlaceController::class, 'show'])
-        ->whereNumber('id')
+    Route::get('/{place}', [PlaceController::class, 'show'])
+        ->whereNumber('place')
         ->name('show');
 
-    Route::put('/{id}', [PlaceController::class, 'update'])
-        ->whereNumber('id')
+    Route::put('/{place}', [PlaceController::class, 'update'])
+        ->whereNumber('place')
         ->middleware('auth:sanctum')
         ->name('update');
 
-    Route::delete('/{id}', [PlaceController::class, 'destroy'])
-        ->whereNumber('id')
+    Route::delete('/{place}', [PlaceController::class, 'destroy'])
+        ->whereNumber('place')
         ->middleware('auth:sanctum')
         ->name('destroy');
 });
