@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\CheckPlaceOwner;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
    ->withRouting(
@@ -23,6 +24,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'places/*',
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })->create();
+   ->withExceptions(function (Exceptions $exceptions): void {
+    Integration::handles($exceptions);
+})->create();

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Lab7;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Place\StorePlaceRequest;
+use App\Http\Requests\Place\UpdatePlaceRequest;
 use App\Models\AccessibilityFeature;
 use App\Models\Category;
 use App\Models\Place;
 // use App\Models\User;
+use App\Services\PlaceService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PlaceWebController extends Controller
@@ -43,47 +44,14 @@ class PlaceWebController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'address' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'accessibility_description' => ['required', 'string', 'max:1000'],
-            'accessibility_feature_ids' => ['nullable', 'array'],
-            'accessibility_feature_ids.*' => [
-                'integer',
-                'exists:accessibility_features,id',
-            ],
-        ]);
-
-        $featureIds = $validated['accessibility_feature_ids'] ?? [];
-        unset($validated['accessibility_feature_ids']);
-
-        $place = DB::transaction(function () use (
-            $validated,
-            $featureIds,
-            $request
-        ): Place {
-            $place = Place::create([
-                ...$validated,
-                'user_id' => $request->user()->id,
-                'status' => 'pending',
-            ]);
-
-            $syncData = [];
-
-            foreach ($featureIds as $featureId) {
-                $syncData[$featureId] = [
-                    'is_available' => true,
-                ];
-            }
-
-            $place->accessibilityFeatures()->sync($syncData);
-
-            return $place;
-        });
+    public function store(
+        StorePlaceRequest $request,
+        PlaceService $placeService
+    ): RedirectResponse {
+        $place = $placeService->create(
+            $request->validated(),
+            (int) $request->user()->id
+        );
 
         return redirect()
             ->route('lab7.places.show', $place)
@@ -107,52 +75,30 @@ class PlaceWebController extends Controller
         ));
     }
 
-    public function update(Request $request, Place $place): RedirectResponse
-    {
+    public function update(
+        UpdatePlaceRequest $request,
+        Place $place,
+        PlaceService $placeService
+    ): RedirectResponse {
         $this->authorize('update', $place);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'address' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'accessibility_description' => ['required', 'string', 'max:1000'],
-            'accessibility_feature_ids' => ['nullable', 'array'],
-            'accessibility_feature_ids.*' => [
-                'integer',
-                'exists:accessibility_features,id',
-            ],
-        ]);
-
-        $featureIds = $validated['accessibility_feature_ids'] ?? [];
-        unset($validated['accessibility_feature_ids']);
-
-        DB::transaction(function () use (
+        $placeService->update(
             $place,
-            $validated,
-            $featureIds
-        ): void {
-            $place->update($validated);
-            $syncData = [];
-
-            foreach ($featureIds as $featureId) {
-                $syncData[$featureId] = [
-                    'is_available' => true,
-                ];
-            }
-
-            $place->accessibilityFeatures()->sync($syncData);
-        });
+            $request->validated()
+        );
 
         return redirect()
             ->route('lab7.places.show', $place)
             ->with('success', 'Інформацію про заклад оновлено!');
     }
 
-    public function destroy(Place $place): RedirectResponse
-    {
+    public function destroy(
+        Place $place,
+        PlaceService $placeService
+    ): RedirectResponse {
         $this->authorize('delete', $place);
-        $place->delete();
+
+        $placeService->delete($place);
 
         return redirect()
             ->route('lab7.places.index')
