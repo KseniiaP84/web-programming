@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Jobs\SendPlaceCreatedNotificationJob;
 use App\Models\Place;
 use Illuminate\Support\Facades\DB;
 
@@ -14,9 +15,8 @@ class PlaceService
      */
     public function create(array $data, int $userId): Place
     {
-        return DB::transaction(function () use ($data, $userId) {
+        $place = DB::transaction(function () use ($data, $userId) {
             $featureIds = $data['accessibility_feature_ids'] ?? [];
-
             unset($data['accessibility_feature_ids']);
 
             $place = Place::create([
@@ -35,6 +35,10 @@ class PlaceService
                 'accessibilityFeatures',
             ]);
         });
+
+        SendPlaceCreatedNotificationJob::dispatch($place);
+
+        return $place;
     }
 
     /**
