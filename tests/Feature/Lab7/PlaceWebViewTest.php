@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Lab7;
 
+use App\Jobs\SendPlaceCreatedNotificationJob;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class PlaceWebViewTest extends TestCase
@@ -54,6 +56,8 @@ class PlaceWebViewTest extends TestCase
 
     public function test_place_can_be_created_through_web(): void
     {
+        Queue::fake();
+
         $user = User::factory()->create();
         $category = Category::factory()->create();
 
@@ -77,6 +81,8 @@ class PlaceWebViewTest extends TestCase
             'category_id' => $category->id,
             'status' => 'pending',
         ]);
+
+        Queue::assertPushed(SendPlaceCreatedNotificationJob::class);
     }
 
     public function test_place_can_be_updated_through_web(): void
